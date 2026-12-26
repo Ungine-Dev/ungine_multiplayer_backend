@@ -53,16 +53,19 @@ namespace controller {
            rej_t<except_t> /**/ rej
     ){ if( que.has( region ) ){
         
-        queue_t<room_t> /**/ out;
+        queue_t<ptr_t<room_t>> out; uchar x=0x0f;
 
         que[region].raw().every([&]( pair_t<string_t,ptr_t<room_t>> item ){
-            if  ( item.second->size >= 15 ) /*---*/ { return false; }
-            elif( item.second->size == 0  ) /*---*/ { return true ; }
-            elif(!item.second->peer.is_available() ){ return true ; }
-            out.push( item.second[0] );
-        return false; });
+        do{ if  ( item.second->size >= 15 ) /*---*/ { break; }
+            elif( item.second->size == 0  ) /*---*/ { break; }
+            elif(!item.second->peer.is_available() ){ break; }
+            out.push( item.second );
+        } while(0); return x-->0 ? true : false; });
 
-              res( out.data( ) );
+        if( out.empty() ){ 
+            rej( "not found" ); return;
+        }   res( out.last()->data );
+
     return; } rej( "not found" ); }); }
 
     /*.......................................................................*/
