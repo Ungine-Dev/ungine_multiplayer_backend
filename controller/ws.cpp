@@ -54,8 +54,9 @@ namespace controller {
     ){ if( que.has( region ) ){
         
         ptr_t<room_t> out; uchar x=0x0f;
+        auto mem = que[region].raw();
 
-        que[region].raw().every([&]( pair_t<string_t,ptr_t<room_t>> item ){
+        mem.every([&]( pair_t<string_t,ptr_t<room_t>> item ){
         do{ if  ( item.second->size >= 15 ) /*---*/ { break; }
             elif( item.second->size == 0  ) /*---*/ { break; }
             elif(!item.second->peer.is_available() ){ break; }
@@ -63,6 +64,7 @@ namespace controller {
         } while(0); return x-->0 ? true : false; });
 
         if( out.null() ){ 
+            mem.move( mem.first(), nullptr );
             rej( "not found" ); return;
         }   res( out );
 
